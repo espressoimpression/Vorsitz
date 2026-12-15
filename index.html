@@ -87,6 +87,11 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .chips button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--bg))}
 .out{background:var(--panel);border-radius:8px;padding:12px 14px;margin-top:12px}
 .out b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+[data-ed]{white-space:pre-wrap;cursor:text;-webkit-user-select:text;user-select:text}
+[data-ed]:focus{outline:2px dashed var(--teal);outline-offset:2px}
+.say.mine,.edt.mine{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--teal) 45%,transparent)}
+.reset{font:inherit;font-size:13px;border:0;background:none;color:var(--teal);padding:6px 0;cursor:pointer;min-height:36px;text-decoration:underline}
+.lbl{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 0}
 .setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 20px}
 .setup h3{grid-column:1/-1;margin:16px 0 0;font-size:16px}
 .setup input,.setup select{width:100%;min-width:0}
@@ -146,7 +151,7 @@ const L={
 const SEC={s:'Schätze aus Gottes Wort',d:'Uns im Dienst verbessern',l:'Unser Leben als Christ'};
 const KEY='vorsitz-lud';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
-['names','ann','chips','notes','stamp'].forEach(k=>S[k]=S[k]||{});
+['names','ann','chips','notes','stamp','texts'].forEach(k=>S[k]=S[k]||{});
 const addP=v=>{v=String(v||'').trim().replace(/\s+/g,' ');if(!v||/^\[/.test(v)||v.length>60)return;if(!S.people.some(x=>x.toLowerCase()===v.toLowerCase())){S.people.push(v);S.people.sort((a,b)=>a.localeCompare(b,'de'))}};
 if(!Array.isArray(S.people)){S.people=[];Object.values(S.names).forEach(m=>Object.values(m||{}).forEach(addP))}
 if(!S.start)S.start='19:00';
@@ -198,6 +203,9 @@ const stamps=()=>{if(S.stampDay!==ymd(new Date()))return{};return S.stamp[sk()]|
 const delayAt=s=>{const st=stamps();let d=0;for(const x of SEG){if(st[x.id]!=null)d=st[x.id]-x.a;if(x===s)break}return d};
 const fmtDelay=d=>{const m=Math.round(d/60);return m===0?'im Plan':(m>0?'+'+m+' Min.':m+' Min.')};
 
+const TX=()=>S.texts[W.id]=S.texts[W.id]||{};
+const cust=k=>W&&S.texts[W.id]&&Object.prototype.hasOwnProperty.call(S.texts[W.id],k);
+const ed=(key,def,cls,extra)=>{const c=cust(key);return '<div class="'+cls+(c?' mine':'')+'" contenteditable="plaintext-only" spellcheck="false" autocapitalize="sentences" data-ed="'+key+'"'+(extra||'')+'>'+esc(c?S.texts[W.id][key]:def)+'</div>'+(c?'<button type="button" class="reset" data-reset="'+key+'">Eigenen Text verwerfen, Vorschlag wiederherstellen</button>':'')};
 const field=(k,label)=>'<label class="f">'+esc(label)+'<input id="n-'+k+'" data-k="'+k+'" value="'+esc(N()[k]||'')+'" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>';
 const time=s=>{const dl=delayAt(s),st=stamps()[s.id]!=null;return '<div class="t">'+hm(s.a)+'<small>bis '+hm(s.b)+'</small>'+(Math.abs(dl)>=60&&!st?'<span class="shift">neu '+hm(s.b+dl)+'</span>':'')+'</div>'};
 const stampBtn=s=>{const v=stamps()[s.id];return '<button class="go'+(v!=null?' done':'')+'" data-stamp="'+s.id+'">'+(v!=null?'Gestartet '+hm(v):'Jetzt gestartet')+'</button>'};
@@ -205,7 +213,7 @@ const dur=d=>d<60?d+' Sek.':Math.round(d/60)+' Min.';
 
 function partBody(s){
   const p=s.p,tag='<span class="tag k-'+p.s+'">'+SEC[p.s]+' · '+p.m+' Min.'+(p.k==='disc'?' · Besprechung':'')+'</span>';
-  if(p.k==='chair'){const le=L[p.lesson]||{};return tag+'<h3>'+esc(p.n+'. '+p.t)+'</h3><p class="meta">'+esc(p.task||'')+'</p><div class="say d">'+esc((le.pr||'')+' Der Lehrpunkt heute: '+(le.n||'').split('· ')[1]+'. '+(le.pts||[]).join(' ')+' Achtet in den folgenden Darbietungen darauf, wie das umgesetzt wird. '+nextIntro(s))+'</div>'}
+  if(p.k==='chair'){const le=L[p.lesson]||{};return tag+'<h3>'+esc(p.n+'. '+p.t)+'</h3><p class="meta">'+esc(p.task||'')+'</p>'+ed('p:'+p.n,(le.pr||'')+' Der Lehrpunkt heute: '+(le.n||'').split('· ')[1]+'. '+(le.pts||[]).join(' ')+' Achtet in den folgenden Darbietungen darauf, wie das umgesetzt wird. '+nextIntro(s),'say d')}
   return tag+'<h3>'+esc(p.n+'. '+p.t)+'</h3>'+(p.refs?'<p class="meta">'+esc(p.refs)+'</p>':'')+(p.task?'<p class="meta">'+esc(p.task)+'</p>':'')+(keys(p).length?'<div class="who">'+keys(p).map(k=>field(k[0],k[1])).join('')+'</div>':'')+stampBtn(s);
 }
 function commentText(s){
@@ -220,14 +228,14 @@ function trainCard(s,c){
    +'<div class="grid"><div><h4>Lehrpunkt · '+esc(le.n)+'</h4><p style="margin:0 0 8px">'+esc(le.pr)+'</p><ul style="margin:0;padding-left:20px">'+le.pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h4 style="margin-top:12px">Warum wichtig</h4><p style="margin:0">'+esc(le.why)+'</p></div>'
    +'<div>'+(p.k==='neg'?'<h4>Negativbeispiel</h4><p class="small">Kein Lob für den Fehler: kurz benennen, was gegen den Lehrpunkt verstieß, und die Darsteller fürs Spielen loben.</p>':'<h4>Antippen, was gut war</h4><div class="chips">'+le.pr2.map((x,i)=>'<button data-chip="'+c.id+'" data-i="'+i+'" aria-pressed="'+ch.includes(i)+'">'+esc(x)+'</button>').join('')+'</div>')
    +'<label class="f" style="margin-top:10px">Eigene Beobachtung<textarea id="note-'+c.id+'" data-note="'+c.id+'" placeholder="z. B. schöner Blickkontakt">'+esc(((S.notes[sk()]||{})[c.id])||'')+'</textarea></label></div></div>'
-   +'<div class="seg" style="border:0;padding:12px 0 0">'+time(c)+'<div class="out" style="margin:0"><b>Dein Kommentar (1 Min.)</b><span data-out="'+c.id+'">'+esc(commentText(c))+'</span></div></div></section>';
+   +'<div class="seg" style="border:0;padding:12px 0 0">'+time(c)+'<div class="out" style="margin:0"><b>Dein Kommentar (1 Min.)</b>'+ed('c:'+c.id,commentText(c),'edt',' data-out="'+c.id+'"')+'</div></div></section>';
 }
 function body(s){
   if(s.k==='song')return '<span class="tag k-x">'+(s.id==='song2'?'Lied':'Lied und Gebet')+'</span><h3>'+esc(s.l)+'</h3>'+(s.id==='song1'?'<div class="who">'+field('gebet1','Anfangsgebet')+'</div>':s.id==='song3'?'<div class="who">'+field('gebet2','Schlussgebet')+'</div>':'');
-  if(s.k==='intro')return '<h3>Einleitende Worte (1 Min.)</h3><div class="say">Guten Abend, liebe Geschwister, schön, dass ihr da seid! '+esc(W.intro)+' Freut euch darauf!</div>';
-  if(s.k==='trans'){const th=s.prev&&s.prev.k!=='chair'?'Danke, '+who(s.prev)+'. ':'';const tx=s.to?intro(s.to):s.toSong?'Wir singen gemeinsam Lied '+s.toSong+'.':'';const c=(s.to||s.prev||{}).s||'';return '<p class="small">Überleitung · '+dur(s.d)+'</p><div class="say '+c+'">'+esc(th+tx)+'</div>'}
+  if(s.k==='intro')return '<h3>Einleitende Worte (1 Min.)</h3>'+ed('intro','Guten Abend, liebe Geschwister, schön, dass ihr da seid! '+W.intro+' Freut euch darauf!','say');
+  if(s.k==='trans'){const th=s.prev&&s.prev.k!=='chair'?'Danke, '+who(s.prev)+'. ':'';const tx=s.to?intro(s.to):s.toSong?'Wir singen gemeinsam Lied '+s.toSong+'.':'';const c=(s.to||s.prev||{}).s||'';return '<p class="small">Überleitung · '+dur(s.d)+'</p>'+ed('t:'+(s.to?'p'+s.to.n:s.toSong?'song2':'end'),th+tx,'say '+c)}
   if(s.k==='part')return partBody(s);
-  if(s.k==='end'){const i=WEEKS.indexOf(W),nx=WEEKS[i+1];return '<h3>Schlussworte (3 Min.)</h3><div class="say"><b>Rückblick:</b> '+esc(W.recap)+'<br><br><b>Runde:</b> „Was hat euch heute besonders gut gefallen? Was nehmt ihr mit?“</div><label class="f" style="margin-top:12px">Bekanntmachungen<textarea id="ann" data-ann="1" placeholder="Eine pro Zeile">'+esc(S.ann[W.id]||'')+'</textarea></label><div class="say"><b>Ausblick:</b> '+(nx?'Nächste Woche lesen wir '+esc(nx.reading)+'. ':'')+'Danke an alle, die heute mitgewirkt haben.</div>'+stampBtn(s)}
+  if(s.k==='end'){const i=WEEKS.indexOf(W),nx=WEEKS[i+1];return '<h3>Schlussworte (3 Min.)</h3><p class="lbl">Rückblick</p>'+ed('e:recap',W.recap,'say')+'<p class="lbl">Runde</p>'+ed('e:round','Was hat euch heute besonders gut gefallen? Was nehmt ihr mit?','say')+'<label class="f" style="margin-top:12px">Bekanntmachungen<textarea id="ann" data-ann="1" placeholder="Eine pro Zeile">'+esc(S.ann[W.id]||'')+'</textarea></label><p class="lbl">Ausblick</p>'+ed('e:out',(nx?'Nächste Woche lesen wir '+nx.reading+'. ':'')+'Danke an alle, die heute mitgewirkt haben.','say')+stampBtn(s)}
   return '';
 }
 
@@ -243,7 +251,7 @@ function setupPage(){
    +'<h3>Gebete</h3>'+field('gebet1','Anfangsgebet')+field('gebet2','Schlussgebet');
   ['s','d','l'].forEach(sec=>{h+='<h3>'+SEC[sec]+'</h3>';W.parts.filter(p=>p.s===sec).forEach(p=>{const ks=keys(p);if(!ks.length)h+='<p class="small">'+esc(p.n+'. '+p.t)+': du selbst</p>';ks.forEach(k=>h+=field(k[0],p.n+'. '+(p.t.length>28?p.t.slice(0,26)+'…':p.t)+' · '+k[1]))})});
   h+='</div><h3 style="margin:28px 0 0;font-size:16px">Gespeicherte Namen</h3><p class="small">Tippst du in ein Namensfeld, kannst du diese Namen antippen. Neue Namen kommen automatisch dazu.</p><div class="people">'+(S.people.length?S.people.map((n,i)=>'<span>'+esc(n)+'<button type="button" data-delp="'+i+'" aria-label="'+esc(n)+' entfernen">×</button></span>').join(''):'<p class="small">Noch keine Namen gespeichert.</p>')+'</div><div class="who"><input id="newp" placeholder="Name hinzufügen" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button type="button" class="go" id="addp" style="margin-top:0">Hinzufügen</button></div>';
-  return h+'<button class="danger" id="reset">Namen und Notizen dieser Woche löschen</button><p class="small" style="margin-top:12px">Programm laut Arbeitsheft, Titel sinngemäß; bitte mit dem deutschen Arbeitsheft abgleichen.</p></div>';
+  return h+'<button class="danger" id="reset">Namen, Notizen und eigene Texte dieser Woche löschen</button><p class="small" style="margin-top:12px">Programm laut Arbeitsheft, Titel sinngemäß; bitte mit dem deutschen Arbeitsheft abgleichen.</p></div>';
 }
 
 function render(){
@@ -255,7 +263,7 @@ function render(){
   document.getElementById('sub').textContent=W?W.range+' · '+W.reading+' · Lieder '+W.songs.join(', '):'Kein Programm für dieses Datum';
   if(P.id==='einteilung')m.innerHTML=setupPage();
   else{
-    let h='<div class="page"><h2>'+esc(P.l)+'</h2><p class="lead">'+hm(P.segs[0].a)+'–'+hm(P.segs[P.segs.length-1].b)+'</p>';
+    let h='<div class="page"><h2>'+esc(P.l)+'</h2><p class="lead">'+hm(P.segs[0].a)+'–'+hm(P.segs[P.segs.length-1].b)+' · Deine Texte kannst du antippen und ändern.</p>';
     P.segs.forEach((s,i)=>{
       if(s.k==='comment')return;
       if(s.k==='part'&&heavy(s.p)){h+=trainCard(s,P.segs[i+1]);return}
@@ -287,12 +295,13 @@ function tick(){
   }else{el.hidden=true;const e=SEG.find(s=>s.id==='end');st.textContent='Start '+hm(a)+' · gesprochener Teil bis '+hm(e.b)+' · Ende '+hm(b)}
 }
 const pickWeek=ds=>{const t=parse(ds).getTime();return WEEKS.find(w=>{const a=parse(w.id).getTime();return t>=a&&t<a+7*864e5})||null};
-const refreshOut=()=>document.querySelectorAll('[data-out]').forEach(el=>{const c=SEG.find(s=>s.id===el.dataset.out);if(c)el.textContent=commentText(c)});
+const refreshOut=()=>document.querySelectorAll('[data-out]').forEach(el=>{if(el===document.activeElement||cust(el.dataset.ed))return;const c=SEG.find(s=>s.id===el.dataset.out);if(c)el.textContent=commentText(c)});
 
 const main=document.getElementById('main');let rt;
 main.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.k){N()[t.dataset.k]=t.value;save();refreshOut();showPick(t)}
+  if(t.dataset.ed){TX()[t.dataset.ed]=t.innerText.replace(/\n$/,'');save()}
   if(t.dataset.note){(S.notes[sk()]=S.notes[sk()]||{})[t.dataset.note]=t.value;save();refreshOut()}
   if(t.dataset.ann){S.ann[W.id]=t.value;save()}
 });
@@ -319,9 +328,12 @@ pick.addEventListener('mousedown',e=>e.preventDefault());
 pick.addEventListener('click',e=>{const b=e.target.closest('[data-name]');if(!b||!pickFor)return;const el=pickFor;el.value=b.dataset.name;N()[el.dataset.k]=el.value;save();refreshOut();hidePick();el.blur()});
 main.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.k)showPick(e.target)});
 main.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;addP(t.value);save();setTimeout(()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.k)return;hidePick();if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()},120)});
+main.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||!t.dataset.ed)return;setTimeout(()=>{const a=document.activeElement;if(a&&(a.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;render()},120)});
 main.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;if(t.dataset&&t.dataset.k){e.preventDefault();t.blur()}if(t.id==='newp'){e.preventDefault();document.getElementById('addp').click()}});
 addEventListener('resize',()=>{if(pickFor)showPick(pickFor)});
 main.addEventListener('click',e=>{
+  const rs=e.target.closest('[data-reset]');
+  if(rs){delete TX()[rs.dataset.reset];save();render();return}
   const dp=e.target.closest('[data-delp]');
   if(dp){S.people.splice(+dp.dataset.delp,1);save();render();return}
   if(e.target.id==='addp'){const i=document.getElementById('newp');addP(i.value);save();render();return}
@@ -329,7 +341,7 @@ main.addEventListener('click',e=>{
   if(c){const m=S.chips[sk()]=S.chips[sk()]||{},a=m[c.dataset.chip]=m[c.dataset.chip]||[],i=+c.dataset.i,j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);c.setAttribute('aria-pressed',j<0);save();refreshOut();return}
   const s=e.target.closest('[data-stamp]');
   if(s){if(S.stampDay!==ymd(new Date())){S.stamp={};S.stampDay=ymd(new Date())}const m=S.stamp[sk()]=S.stamp[sk()]||{};m[s.dataset.stamp]==null?m[s.dataset.stamp]=nowSec():delete m[s.dataset.stamp];save();render();return}
-  if(e.target.id==='reset'){if(e.target.dataset.sure){delete S.names[W.id];delete S.notes[W.id];delete S.chips[W.id];delete S.ann[W.id];save();render()}else{e.target.dataset.sure='1';e.target.textContent='Wirklich löschen? Nochmal tippen'}}
+  if(e.target.id==='reset'){if(e.target.dataset.sure){delete S.names[W.id];delete S.texts[W.id];delete S.notes[W.id];delete S.chips[W.id];delete S.ann[W.id];save();render()}else{e.target.dataset.sure='1';e.target.textContent='Wirklich löschen? Nochmal tippen'}}
 });
 const go=i=>{page=i;render();scrollTo(0,0)};
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(+b.dataset.p)});
