@@ -24,6 +24,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#131617);--ink:light-dark(#1b1d1e,#eceae6);--mute:light-dark(#5d6266,#a3a8ab);--line:light-dark(#dfe2e3,#2c3133);--panel:light-dark(#f5f6f6,#1b1f21);--teal:light-dark(#3a6a78,#7fb3c2);--gold:light-dark(#94692a,#d9ad5c);--red:light-dark(#8a3231,#e2807c);--song:light-dark(#c9ced0,#3a4144);--onc:light-dark(#ffffff,#111111)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{padding-block:22px 10px}
@@ -65,6 +66,14 @@ main{padding-block:18px 120px}
 label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px}
 input{width:15em;max-width:100%}
+input,select{height:46px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left;line-height:28px}
+input::-webkit-date-and-time-value{text-align:left}
+.pick{position:absolute;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:8px;display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
+.pick button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:20px;padding:6px 14px;min-height:42px;cursor:pointer}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.people span{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:20px;padding:0 2px 0 14px;font-size:15px;min-height:42px}
+.people button{font:inherit;font-size:20px;line-height:1;border:0;background:none;color:var(--mute);min-width:40px;min-height:40px;cursor:pointer}
 textarea{width:100%;min-height:84px;resize:vertical}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .go{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:38px;margin-top:8px}
@@ -80,7 +89,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 .out b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
 .setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 20px}
 .setup h3{grid-column:1/-1;margin:16px 0 0;font-size:16px}
-.setup input,.setup select{width:100%}
+.setup input,.setup select{width:100%;min-width:0}
 .sum{display:flex;flex-wrap:wrap;gap:8px 28px;background:var(--panel);border-radius:8px;padding:12px 16px;margin:4px 0 16px}
 .sum div{font-size:14px;color:var(--mute)}.sum b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
 .danger{font:inherit;font-size:14px;border:1px solid var(--red);color:var(--red);background:none;border-radius:6px;padding:8px 12px;cursor:pointer;min-height:40px;margin-top:16px}
@@ -138,6 +147,8 @@ const SEC={s:'Schätze aus Gottes Wort',d:'Uns im Dienst verbessern',l:'Unser Le
 const KEY='vorsitz-lud';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
 ['names','ann','chips','notes','stamp'].forEach(k=>S[k]=S[k]||{});
+const addP=v=>{v=String(v||'').trim().replace(/\s+/g,' ');if(!v||/^\[/.test(v)||v.length>60)return;if(!S.people.some(x=>x.toLowerCase()===v.toLowerCase())){S.people.push(v);S.people.sort((a,b)=>a.localeCompare(b,'de'))}};
+if(!Array.isArray(S.people)){S.people=[];Object.values(S.names).forEach(m=>Object.values(m||{}).forEach(addP))}
 if(!S.start)S.start='19:00';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -187,7 +198,7 @@ const stamps=()=>{if(S.stampDay!==ymd(new Date()))return{};return S.stamp[sk()]|
 const delayAt=s=>{const st=stamps();let d=0;for(const x of SEG){if(st[x.id]!=null)d=st[x.id]-x.a;if(x===s)break}return d};
 const fmtDelay=d=>{const m=Math.round(d/60);return m===0?'im Plan':(m>0?'+'+m+' Min.':m+' Min.')};
 
-const field=(k,label)=>'<label class="f">'+esc(label)+'<input id="n-'+k+'" data-k="'+k+'" value="'+esc(N()[k]||'')+'" placeholder="Name" autocomplete="off"></label>';
+const field=(k,label)=>'<label class="f">'+esc(label)+'<input id="n-'+k+'" data-k="'+k+'" value="'+esc(N()[k]||'')+'" placeholder="Name" autocomplete="off" autocapitalize="words" enterkeyhint="done"></label>';
 const time=s=>{const dl=delayAt(s),st=stamps()[s.id]!=null;return '<div class="t">'+hm(s.a)+'<small>bis '+hm(s.b)+'</small>'+(Math.abs(dl)>=60&&!st?'<span class="shift">neu '+hm(s.b+dl)+'</span>':'')+'</div>'};
 const stampBtn=s=>{const v=stamps()[s.id];return '<button class="go'+(v!=null?' done':'')+'" data-stamp="'+s.id+'">'+(v!=null?'Gestartet '+hm(v):'Jetzt gestartet')+'</button>'};
 const dur=d=>d<60?d+' Sek.':Math.round(d/60)+' Min.';
@@ -222,7 +233,7 @@ function body(s){
 
 function setupPage(){
   const opts=WEEKS.map(w=>'<option value="'+w.id+'"'+(W&&w.id===W.id?' selected':'')+'>'+esc(w.range)+' · '+esc(w.reading)+'</option>').join('');
-  let h='<div class="page"><h2>Einteilung</h2><p class="lead">Datum wählen, Namen eintragen. Gespeichert wird nur in diesem Browser.</p><div class="setup">'
+  let h='<div class="page"><h2>Einteilung</h2><p class="lead">Datum wählen, Namen eintragen. Gespeichert wird nur auf diesem Gerät.</p><div class="setup">'
    +'<label class="f">Datum der Zusammenkunft<input id="date" type="date" value="'+esc(date)+'"></label>'
    +'<label class="f">Woche<select id="week">'+opts+'</select></label>'
    +'<label class="f">Beginn<input id="start" type="time" value="'+esc(S.start)+'"></label>';
@@ -231,7 +242,8 @@ function setupPage(){
   h+='</div><div class="sum" style="margin-top:16px"><div>Bibellesung<b>'+esc(W.reading)+'</b></div><div>Lieder<b>'+W.songs.join(' · ')+'</b></div><div>Gesprochener Teil endet<b>'+hm(end.b)+'</b></div><div>Puffer bis '+hm(target)+'<b class="'+(buf<0?'late':'early')+'">'+(buf<0?'−':'')+Math.floor(Math.abs(buf)/60)+':'+pad(Math.abs(buf)%60)+' Min.</b></div></div><div class="setup">'
    +'<h3>Gebete</h3>'+field('gebet1','Anfangsgebet')+field('gebet2','Schlussgebet');
   ['s','d','l'].forEach(sec=>{h+='<h3>'+SEC[sec]+'</h3>';W.parts.filter(p=>p.s===sec).forEach(p=>{const ks=keys(p);if(!ks.length)h+='<p class="small">'+esc(p.n+'. '+p.t)+': du selbst</p>';ks.forEach(k=>h+=field(k[0],p.n+'. '+(p.t.length>28?p.t.slice(0,26)+'…':p.t)+' · '+k[1]))})});
-  return h+'</div><button class="danger" id="reset">Namen und Notizen dieser Woche löschen</button><p class="small" style="margin-top:12px">Programm laut Arbeitsheft, Titel sinngemäß; bitte mit dem deutschen Arbeitsheft abgleichen.</p></div>';
+  h+='</div><h3 style="margin:28px 0 0;font-size:16px">Gespeicherte Namen</h3><p class="small">Tippst du in ein Namensfeld, kannst du diese Namen antippen. Neue Namen kommen automatisch dazu.</p><div class="people">'+(S.people.length?S.people.map((n,i)=>'<span>'+esc(n)+'<button type="button" data-delp="'+i+'" aria-label="'+esc(n)+' entfernen">×</button></span>').join(''):'<p class="small">Noch keine Namen gespeichert.</p>')+'</div><div class="who"><input id="newp" placeholder="Name hinzufügen" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button type="button" class="go" id="addp" style="margin-top:0">Hinzufügen</button></div>';
+  return h+'<button class="danger" id="reset">Namen und Notizen dieser Woche löschen</button><p class="small" style="margin-top:12px">Programm laut Arbeitsheft, Titel sinngemäß; bitte mit dem deutschen Arbeitsheft abgleichen.</p></div>';
 }
 
 function render(){
@@ -280,7 +292,7 @@ const refreshOut=()=>document.querySelectorAll('[data-out]').forEach(el=>{const 
 const main=document.getElementById('main');let rt;
 main.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.k){N()[t.dataset.k]=t.value;save();refreshOut();clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;render();const x=id&&document.getElementById(id);if(x){x.focus();try{x.setSelectionRange(pos,pos)}catch(_){}}},900)}
+  if(t.dataset.k){N()[t.dataset.k]=t.value;save();refreshOut();showPick(t)}
   if(t.dataset.note){(S.notes[sk()]=S.notes[sk()]||{})[t.dataset.note]=t.value;save();refreshOut()}
   if(t.dataset.ann){S.ann[W.id]=t.value;save()}
 });
@@ -290,7 +302,29 @@ main.addEventListener('change',e=>{
   if(t.id==='week'){W=WEEKS.find(w=>w.id===t.value);date=W.id;S.wk=W.id;save();render()}
   if(t.id==='start'&&t.value){S.start=t.value;save();render()}
 });
+const pick=document.createElement('div');pick.className='pick';pick.hidden=true;document.body.appendChild(pick);let pickFor=null;
+function showPick(inp){
+  pickFor=inp;const q=inp.value.trim().toLowerCase();
+  const list=S.people.filter(n=>n.toLowerCase()!==q&&(!q||n.toLowerCase().includes(q)));
+  if(!list.length){pick.hidden=true;return}
+  pick.innerHTML=list.map(n=>'<button type="button" data-name="'+esc(n)+'">'+esc(n)+'</button>').join('');
+  const r=inp.getBoundingClientRect(),vw=document.documentElement.clientWidth,w=Math.min(Math.max(r.width,280),vw-32);
+  pick.style.width=w+'px';pick.style.left=(Math.min(r.left,vw-16-w)+scrollX)+'px';pick.hidden=false;
+  const vh=window.visualViewport?visualViewport.height:innerHeight,ph=pick.offsetHeight;
+  pick.style.top=((r.bottom+ph+8>vh&&r.top>ph+8)?r.top+scrollY-ph-6:r.bottom+scrollY+6)+'px';
+}
+const hidePick=()=>{pick.hidden=true;pickFor=null};
+pick.addEventListener('pointerdown',e=>e.preventDefault());
+pick.addEventListener('mousedown',e=>e.preventDefault());
+pick.addEventListener('click',e=>{const b=e.target.closest('[data-name]');if(!b||!pickFor)return;const el=pickFor;el.value=b.dataset.name;N()[el.dataset.k]=el.value;save();refreshOut();hidePick();el.blur()});
+main.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.k)showPick(e.target)});
+main.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;addP(t.value);save();setTimeout(()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.k)return;hidePick();if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;render()},120)});
+main.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;if(t.dataset&&t.dataset.k){e.preventDefault();t.blur()}if(t.id==='newp'){e.preventDefault();document.getElementById('addp').click()}});
+addEventListener('resize',()=>{if(pickFor)showPick(pickFor)});
 main.addEventListener('click',e=>{
+  const dp=e.target.closest('[data-delp]');
+  if(dp){S.people.splice(+dp.dataset.delp,1);save();render();return}
+  if(e.target.id==='addp'){const i=document.getElementById('newp');addP(i.value);save();render();return}
   const c=e.target.closest('[data-chip]');
   if(c){const m=S.chips[sk()]=S.chips[sk()]||{},a=m[c.dataset.chip]=m[c.dataset.chip]||[],i=+c.dataset.i,j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);c.setAttribute('aria-pressed',j<0);save();refreshOut();return}
   const s=e.target.closest('[data-stamp]');
