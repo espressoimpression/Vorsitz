@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vorsitz Leben und Dienst</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vorsitz">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131617" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<style>
+/* VOICE work: ein Regiebuch für den Abend
+   IDEA das Arbeitsheft Leben und Dienst: Farbbänder Schätze (petrol), Dienst (ocker), Leben als Christ (rotbraun)
+   PICTURE Zeitleiste des ganzen Abends in echtem Zeitmaßstab, Abschnitte farbig, Jetzt-Marke, klickbar
+   COLOUR weiß, Tinte fast schwarz, Petrol, Ocker, Rotbraun aus dem Heft
+   TYPE Noto Sans 800 für Titel und Uhrzeiten, Noto Sans für Text
+   LAYOUT Titel und Uhr oben, Zeitleiste volle Breite, Seiten darunter; Telefon gleiche Reihenfolge, Navigation unten fest */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131617);--ink:light-dark(#1b1d1e,#eceae6);--mute:light-dark(#5d6266,#a3a8ab);--line:light-dark(#dfe2e3,#2c3133);--panel:light-dark(#f5f6f6,#1b1f21);--teal:light-dark(#3a6a78,#7fb3c2);--gold:light-dark(#94692a,#d9ad5c);--red:light-dark(#8a3231,#e2807c);--song:light-dark(#c9ced0,#3a4144);--onc:light-dark(#ffffff,#111111)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:22px 10px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:6px 0 0}
+.clock{text-align:right}
+.clock b{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.clock div{color:var(--mute);font-size:14px}
+.late{color:var(--red);font-weight:700}.early{color:var(--teal);font-weight:700}
+.rail{margin-top:18px;position:relative}
+.bar{display:flex;height:46px;border-radius:6px;overflow:hidden;gap:2px;cursor:pointer}
+.bar span{display:block;height:100%}
+.bar .song{background:repeating-linear-gradient(135deg,var(--song) 0 4px,transparent 4px 8px)}
+.bar .chair{background:var(--ink)}
+.bar .off{opacity:.28}
+.now{position:absolute;top:-6px;height:58px;width:2px;background:var(--red)}
+.now::after{content:"";position:absolute;top:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums;margin-top:4px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:6px 12px;cursor:pointer;min-height:36px}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs small{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+main{padding-block:18px 120px}
+.page h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1;margin:8px 0 4px}
+.lead{color:var(--mute);margin:0 0 18px}
+.seg{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.t{font-weight:800;font-variant-numeric:tabular-nums;font-size:20px;line-height:1.15;white-space:nowrap}
+.t small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.t .shift{display:block;color:var(--red);font-size:13px;font-weight:700}
+.seg h3{margin:0;font-size:18px;line-height:1.3}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--onc);border-radius:4px;padding:1px 8px;margin-bottom:4px}
+.k-s{background:var(--teal)}.k-d{background:var(--gold)}.k-l{background:var(--red)}.k-x{background:var(--mute)}
+.say{background:var(--panel);border-left:3px solid var(--ink);padding:10px 14px;margin:8px 0 0;border-radius:0 6px 6px 0}
+.say.s{border-color:var(--teal)}.say.d{border-color:var(--gold)}.say.l{border-color:var(--red)}
+.meta{color:var(--mute);font-size:14px;margin:4px 0 0}
+.small{color:var(--mute);font-size:14px;margin:0}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+label.f{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px}
+input{width:15em;max-width:100%}
+textarea{width:100%;min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.go{font:inherit;font-size:14px;font-weight:700;border:1px solid var(--ink);background:none;color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer;min-height:38px;margin-top:8px}
+.go.done{background:var(--ink);color:var(--bg)}
+.train{border:1px solid var(--line);border-radius:10px;padding:18px;margin:14px 0}
+.train.s{border-top:5px solid var(--teal)}.train.d{border-top:5px solid var(--gold)}
+.train .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:12px}
+.train h4{font-size:14px;margin:0 0 6px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:14px;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:40px}
+.chips button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--bg))}
+.out{background:var(--panel);border-radius:8px;padding:12px 14px;margin-top:12px}
+.out b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 20px}
+.setup h3{grid-column:1/-1;margin:16px 0 0;font-size:16px}
+.setup input,.setup select{width:100%}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;background:var(--panel);border-radius:8px;padding:12px 16px;margin:4px 0 16px}
+.sum div{font-size:14px;color:var(--mute)}.sum b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.danger{font:inherit;font-size:14px;border:1px solid var(--red);color:var(--red);background:none;border-radius:6px;padding:8px 12px;cursor:pointer;min-height:40px;margin-top:16px}
+nav.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+nav.foot .wrap{display:flex;justify-content:space-between;gap:10px}
+nav.foot button{font:inherit;font-size:15px;font-weight:700;border-radius:8px;padding:10px 16px;min-height:46px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+nav.foot button.next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.foot button[disabled]{visibility:hidden}
+@media(max-width:700px){.train .grid{grid-template-columns:minmax(0,1fr)}.seg{grid-template-columns:72px minmax(0,1fr);gap:4px 12px}.t{font-size:17px}.clock{text-align:left}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="top">
+    <div><h1>Vorsitz Leben und Dienst</h1><p class="sub" id="sub">Wochenprogramm wird geladen …</p></div>
+    <div class="clock"><b id="clk">--:--</b><div id="status"></div></div>
+  </div>
+  <div class="rail"><div class="bar" id="bar"></div><div class="now" id="now" hidden></div></div>
+  <div class="ticks" id="ticks"></div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main class="wrap" id="main"></main>
+<nav class="foot"><div class="wrap"><button id="prev">← Zurück</button><button id="next" class="next">Weiter →</button></div></nav>
+
+<script>
+{
+const L={
+ th2:{n:'th Lektion 2 · Natürliche Gesprächsweise',pr:'Sprich natürlich und aufrichtig, so dass man merkt, wie du über das Thema und die Zuhörer denkst (2. Kor 2:17).',pts:['Gut vorbereiten: eigene Worte statt Ablesen; beim Vorlesen den Text so gut kennen, dass er fließt.','Von Herzen sprechen: Haltung, Gesten und Mimik freundlich, natürlich, aber nicht salopp.','Die Zuhörer ansehen.'],why:'Wer natürlich spricht, wirkt glaubwürdig. Die Botschaft kommt als echtes Gespräch an, nicht als auswendig gelernter Text.',line:'Es ging um eine natürliche Gesprächsweise: in eigenen Worten und von Herzen, damit die Botschaft wie ein echtes Gespräch ankommt.',pr2:['In eigenen Worten, nicht abgelesen.','Warm und freundlich, man hat dir abgenommen, was du sagst.','Guter Blickkontakt.','Natürlich und trotzdem klar.']},
+ th3:{n:'th Lektion 3 · Fragen verwenden',pr:'Fragen wecken Interesse, helfen beim Überlegen und heben Wichtiges hervor (Mt 16:13-16).',pts:['Mit Fragen Neugier wecken.','Mit einer Folge von Fragen Schritt für Schritt zu einem Schluss führen.','Nach wichtigen Punkten mit einer Frage wiederholen.'],why:'Wer selbst nachdenkt, behält die Gedanken besser. Fragen machen aus Zuhörern Mitdenker.',line:'Der Lehrpunkt waren Fragen: Sie wecken Interesse und lassen die Zuhörer selbst zum Schluss kommen.',pr2:['Mit einer Frage neugierig gemacht.','Die Fragen haben Schritt für Schritt zum Ziel geführt.','Der Hauptgedanke wurde mit einer Frage betont.']},
+ th4:{n:'th Lektion 4 · Bibeltexte gut einleiten',pr:'Bereite die Zuhörer vor, bevor du einen Bibeltext liest (Mt 22:41-45).',pts:['Wissen, wozu man den Text liest, und so einleiten, dass man den Hauptpunkt erkennt.','Die Bibel als Gottes Wort und höchste Autorität vorstellen.','Interesse wecken: mit einer Frage, einem Problem oder einem Grundsatz.'],why:'Wer weiß, worauf er achten soll, hört beim Vorlesen genauer hin. So spricht die Bibel für sich.',line:'Hier ging es darum, Bibeltexte gut einzuleiten: Wenn der Zuhörer weiß, worauf er achten soll, wirkt der Text viel stärker.',pr2:['Der Text wurde mit einer Frage eingeleitet.','Klar gemacht, worauf man beim Vorlesen achten soll.','Die Bibel als Autorität vorgestellt.']},
+ th5:{n:'th Lektion 5 · Genaues Vorlesen',pr:'Lies laut genau das vor, was dasteht (1. Tim 4:13).',pts:['Gut vorbereiten: in Wortgruppen lesen, nichts einfügen, auslassen oder ersetzen, Satzzeichen beachten.','Jedes Wort richtig aussprechen, im Zweifel die Audioaufnahme hören.','Deutlich sprechen: Kopf hoch, Mund weit öffnen, aber natürlich bleiben.'],why:'Gottes Wort ist die Grundlage unserer Botschaft. Wer genau liest, gibt es unverfälscht weiter, im Dienst und beim Vorlesen in der Familie.',line:'Bei der Bibellesung ging es um genaues Vorlesen. Wenn wir Gottes Wort genau vorlesen, geben wir es unverfälscht weiter.',pr2:['Gut vorbereitet, kein Wort ausgelassen oder ersetzt.','Wortgruppen und Satzzeichen waren klar zu hören.','Auch schwierige Namen richtig ausgesprochen.','Deutlich und trotzdem natürlich gelesen.']},
+ th9:{n:'th Lektion 9 · Anschauungsmittel richtig einsetzen',pr:'Anschauungsmittel machen wichtige Punkte lebendig (1. Mo 15:5).',pts:['Anschauungsmittel wählen, die den Hauptpunkt hervorheben, nicht Nebensächliches.','Sie rechtzeitig bereithalten und so zeigen, dass alle sie sehen können.'],why:'Was man sieht, behält man besser. Ein gutes Bild bleibt im Kopf, wenn Worte längst vergessen sind.',line:'Der Lehrpunkt war: Anschauungsmittel richtig einsetzen. Was man sieht, behält man besser.',pr2:['Das Anschauungsmittel hat den Hauptpunkt verdeutlicht.','Gut sichtbar und vorbereitet.','Ein Bild, das hängen bleibt.']},
+ th10:{n:'th Lektion 10 · Modulation',pr:'Sprich deutlich und berühre die Zuhörer, indem du Lautstärke, Tonhöhe und Tempo veränderst (Spr 8:4, 7).',pts:['Lautstärke: lauter für Hauptpunkte, leiser für Spannung.','Tonhöhe: höher für Begeisterung, tiefer für Traurigkeit.','Tempo: schneller für Spannung, langsamer für Wichtiges, ohne zu übertreiben.'],why:'Abwechslung in der Stimme hält die Zuhörer wach und zeigt, was wichtig ist.',line:'Der Lehrpunkt war Modulation: Wer Lautstärke, Tempo und Tonhöhe verändert, lässt den Text lebendig werden.',pr2:['Wichtige Stellen wurden durch Tempo hervorgehoben.','Die Stimme passte zum Inhalt.','Lebendig, aber nicht übertrieben.']},
+ th11:{n:'th Lektion 11 · Begeisterung',pr:'Mit Eifer sprechen regt die Zuhörer an (Röm 12:11).',pts:['Das Herz beteiligen: sich klarmachen, warum die Botschaft wichtig ist.','An die Zuhörer denken: Wie nützt ihnen das?','Mit Leben vortragen: natürliche Gesten und Mimik.'],why:'Begeisterung steckt an. Wer selbst überzeugt ist, motiviert andere.',line:'Der Lehrpunkt war Begeisterung: Wenn man spürt, dass uns der Text selbst berührt, springt der Funke über.',pr2:['Man hat gespürt, dass dir der Text etwas bedeutet.','Lebendig und mit Freude gelesen.','Die Begeisterung saß an den wichtigen Stellen.']},
+ th12:{n:'th Lektion 12 · Wärme und Einfühlungsvermögen',pr:'Zeig echte Gefühle, damit die Zuhörer merken, dass sie dir wichtig sind (1. Thes 2:7, 8).',pts:['An die Zuhörer denken: Was beschäftigt sie, wie fühlen sie sich?','Worte sorgfältig wählen: erfrischen, trösten, ermutigen, nie abfällig über andere Ansichten.','Interesse zeigen: freundlicher Ton, passende Gesten, ein Lächeln.'],why:'Bei einem heiklen Thema öffnet Wärme die Tür. Menschen hören dem zu, der ihnen zeigt, dass sie ihm wichtig sind.',line:'Hier ging es um Wärme und Einfühlungsvermögen: Gerade bei einem heiklen Thema hört man dem zu, der einem mit Respekt begegnet.',pr2:['Respektvoll, ohne zu verurteilen.','Freundlicher Ton und ein Lächeln.','Gut auf die Gefühle des anderen eingegangen.']},
+ th18:{n:'th Lektion 18 · Informativ für die Zuhörer',pr:'Regt zum Nachdenken an, so dass die Zuhörer etwas Wertvolles lernen (1. Kor 9:19-23).',pts:['Bekanntes kurz, Neues ausführlicher.','Gut recherchieren: weniger bekannte Fakten oder Aktuelles nutzen.','Den Nutzen für den Alltag zeigen.'],why:'Wer etwas Neues lernt, hört gern zu. Und wer den Nutzen sieht, nimmt es mit nach Hause.',line:'Der Lehrpunkt war: informativ sein. Wer etwas Neues lernt und den Nutzen sieht, nimmt es mit nach Hause.',pr2:['Ein Gedanke, der neu für uns war.','Gut recherchiert.','Der Nutzen für den Alltag war klar.']},
+ 'lmd1.3':{n:'lmd Lektion 1 Punkt 3 · Sei flexibel',pr:'„Die Liebe sucht nicht ihre eigenen Interessen“ (1. Kor 13:4, 5). Jesus begann mit dem, was die Frau am Brunnen gerade beschäftigte (Joh 4:6-9).',pts:['Nicht auf dem eigenen Thema bestehen.','Mit dem beginnen, worüber andere gerade nachdenken: Nachrichten, Gesprächsthemen von Nachbarn, Kollegen, Mitschülern.'],why:'Ein Gespräch über das, was den anderen interessiert, kommt viel leichter in Gang.',line:'Der Lehrpunkt war: flexibel sein und mit dem beginnen, was den anderen gerade beschäftigt.',pr2:['Mit einem Thema begonnen, das den anderen interessiert.','Nicht am eigenen Plan festgehalten.','Natürlich zur biblischen Wahrheit übergeleitet.']},
+ 'lmd1.4':{n:'lmd Lektion 1 Punkt 4 · Sei aufmerksam',pr:'„Die Liebe sucht nicht ihre eigenen Interessen“ (1. Kor 13:4, 5). Jesus beobachtete die Frau am Brunnen, bevor er sprach (Joh 4:6-9).',pts:['Was tut die Person gerade, woran denkt sie?','Was verraten Kleidung, Aussehen oder Zuhause über Glauben und Kultur?','Ist das ein guter Zeitpunkt für ein Gespräch?'],why:'Wer erst hinschaut, trifft eher den richtigen Ton und zeigt echtes Interesse am Menschen.',line:'Der Lehrpunkt war: aufmerksam sein. Wer erst hinschaut, findet fast immer einen guten Anknüpfungspunkt.',pr2:['Genau hingeschaut und das Gesehene aufgegriffen.','Gespürt, ob der Zeitpunkt passt.','Echtes Interesse am Menschen gezeigt.']},
+ 'lmd1.5':{n:'lmd Lektion 1 Punkt 5 · Hör zu',pr:'„Die Liebe sucht nicht ihre eigenen Interessen“ (1. Kor 13:4, 5).',pts:['Nicht zu viel reden.','Den anderen ermutigen, sich zu äußern, und wenn passend Fragen stellen.'],why:'Wer zuhört, zeigt Respekt und erfährt, was den anderen wirklich bewegt.',line:'Der Lehrpunkt war Zuhören: nicht zu viel reden und den anderen zu Wort kommen lassen.',pr2:['Nicht zu viel geredet.','Gute Frage gestellt und die Antwort abgewartet.','Auf das Gesagte eingegangen.']},
+ 'lmd2.5':{n:'lmd Lektion 2 Punkt 5 · Sei anpassungsfähig',pr:'„Wie gut ist ein Wort zur rechten Zeit!“ (Spr 15:23). Vorbild: Philippus und der Äthiopier (Apg 8:30, 31).',pts:['Ein Gespräch kann eine unerwartete Richtung nehmen.','Bereit sein, etwas Passendes zu teilen, auch wenn es eine andere Wahrheit ist als geplant.'],why:'Wenn sich ein Gespräch natürlich entwickelt, fühlt sich der andere wohl und ist offener.',line:'Der Lehrpunkt war: anpassungsfähig sein. Ein Gespräch darf sich natürlich entwickeln, dann fühlt sich der andere wohl.',pr2:['Locker und natürlich, wie unter Nachbarn.','Flexibel auf die Richtung des Gesprächs eingegangen.','Eine passende Wahrheit gewählt.']},
+ 'lmd3.5':{n:'lmd Lektion 3 Punkt 5 · Sei hilfsbereit',pr:'„Die Liebe ist gütig“ (1. Kor 13:4). Vorbild: Jesus heilt einen Blinden (Joh 9:1-7).',pts:['Nach passenden Gelegenheiten suchen, praktisch zu helfen.','Freundlichkeit kann die Tür für ein Gespräch öffnen.'],why:'Ein Mensch hört eher zu, wenn er spürt, dass wir uns wirklich für ihn interessieren.',line:'Der Lehrpunkt war Hilfsbereitschaft: Wer spürt, dass wir es gut meinen, hört eher zu.',pr2:['Echte Freundlichkeit gezeigt.','Das Video passend und hilfreich eingesetzt.','Auf die Bedürfnisse der Person eingegangen.']},
+ 'lmd4.5':{n:'lmd Lektion 4 Punkt 5 · Bleib mild',pr:'„In Demut die anderen höher achten“ (Phil 2:3). Vorbild: Paulus vor König Agrippa (Apg 26:2, 3).',pts:['Nicht auf einem Punkt beharren, wir wollen nicht streiten.','Ruhig bleiben und wissen, wann man geht (Spr 17:14; Tit 3:2).','Eine milde Antwort kann die Tür für ein späteres Gespräch offen lassen.'],why:'Ruhe schützt die Botschaft und die Beziehung, im Dienst wie im Alltag mit Kollegen oder Verwandten.',line:'Die Lektion war: mild bleiben. Wir müssen keine Diskussion gewinnen, eine ruhige Antwort lässt die Tür für später offen.',pr2:['Ruhig geblieben, auch als es provokant wurde.','Nicht auf eine Diskussion eingelassen.','Respektvoll, ohne belehrend zu wirken.','Freundlich verabschiedet, die Tür blieb offen.']},
+ 'lmd7.4':{n:'lmd Lektion 7 Punkt 4 · Vereinbare einen Termin',pr:'„Sie lehrten und verkündigten unaufhörlich die gute Botschaft“ (Apg 5:42). Vorbild: Paulus (Apg 19:8-10).',pts:['Am Ende jedes Gesprächs einen konkreten Zeitpunkt für das nächste Gespräch vereinbaren.','Den Termin auch einhalten.'],why:'Ein fester Termin macht aus einer guten Begegnung einen Rückbesuch, und Verlässlichkeit schafft Vertrauen.',line:'Der Lehrpunkt war: einen Termin vereinbaren. Ein konkreter Termin macht aus einer guten Begegnung einen Rückbesuch.',pr2:['Respektiert, dass die Person beschäftigt war.','Kurz und klar geblieben.','Einen konkreten Termin vereinbart.']},
+ 'lmd8.3':{n:'lmd Lektion 8 Punkt 3 · Versuch es anders',pr:'„Die Liebe ist geduldig“ (1. Kor 13:4). Vorbild: Jesus und sein Bruder Jakobus (Joh 7:3-5; 1. Kor 15:7).',pts:['Wenn jemand nicht gleich zustimmt, nicht drängen.','Mit Videos oder Artikeln zeigen, wie ein Bibelkurs abläuft und was er bringt.'],why:'Manche brauchen länger. Geduld und ein neuer Weg können eine verschlossene Tür doch noch öffnen.',line:'Der Lehrpunkt war Geduld: nicht drängen, sondern es auf einem anderen Weg versuchen.',pr2:['Geduldig, ohne Druck.','Einen neuen Weg probiert.','Gut gezeigt, was die Person davon hat.']},
+ 'lmd8.4':{n:'lmd Lektion 8 Punkt 4 · Vergleiche nicht',pr:'„Die Liebe ist geduldig“ (1. Kor 13:4).',pts:['Jeder Mensch ist einzigartig.','Überlegen, warum jemand zögert, etwa wegen Bindung an seinen Glauben oder Druck von Familie, und ihm Zeit geben.'],why:'Wer versteht, warum jemand zögert, kann geduldig bleiben und ihm Zeit lassen.',line:'Der Lehrpunkt war: nicht vergleichen. Jeder braucht seine Zeit, und Verständnis hilft mehr als Druck.',pr2:['Verständnis für das Zögern gezeigt.','Kein Druck, sondern eine freundliche Einladung.','Den Bibelkurs einfach und klar angeboten.']},
+ 'lmd9.3':{n:'lmd Lektion 9 Punkt 3 · Hör gut zu',pr:'„Freut euch mit den Fröhlichen, weint mit den Weinenden“ (Röm 12:15). Vorbild: Jesus hatte Mitleid mit der Menge (Mk 6:30-34).',pts:['Die Person ausreden lassen.','Gefühle, Sorgen oder Einwände nicht unterbrechen oder abtun.'],why:'Wer aufmerksam zuhört, zeigt: Was du denkst, ist mir wichtig.',line:'Der Lehrpunkt war gutes Zuhören: Wer ausreden lässt, zeigt dem anderen, dass er ihm wichtig ist.',pr2:['Ausreden lassen.','Auf Sorgen eingegangen, statt sie abzutun.','Man hat gemerkt: Du interessierst dich wirklich.']},
+ 'lmd9.4':{n:'lmd Lektion 9 Punkt 4 · Denk an den Interessierten',pr:'„Freut euch mit den Fröhlichen, weint mit den Weinenden“ (Röm 12:15).',pts:['Frag dich: Warum muss er die Wahrheit hören?','Wie würde ein Bibelstudium seinen Alltag und seine Zukunft verbessern?'],why:'Der Interessierte merkt: Man hat mir zugehört. Vertrauen wächst, wenn man sich merkt, was dem anderen wichtig ist.',line:'Hier ging es darum, an den Interessierten zu denken: Was beschäftigt ihn, und wie hilft ihm die Bibel ganz konkret?',pr2:['An das letzte Gespräch angeknüpft.','Das passte genau zu seinem Thema.','Gezeigt, wie das im Alltag hilft.','Gut zugehört und nicht zu viel geredet.']},
+ 'lmd9.5':{n:'lmd Lektion 9 Punkt 5 · Biete an, was er braucht',pr:'„Freut euch mit den Fröhlichen, weint mit den Weinenden“ (Röm 12:15).',pts:['Informationen anbieten, die zu seinen Bedürfnissen passen.','So bald wie möglich zeigen, wie ein Bibelkurs seine Fragen beantwortet und praktisch hilft.'],why:'Wer erlebt, dass die Bibel auf seine Fragen eingeht, möchte mehr erfahren.',line:'Der Lehrpunkt war: anbieten, was der andere wirklich braucht. Dann merkt er, dass die Bibel auf seine Fragen eingeht.',pr2:['Genau auf seine Frage oder Lage eingegangen.','Einfühlsam und praktisch.','Gezeigt, wie ein Bibelkurs weiterhilft.']},
+ 'lmd11.3':{n:'lmd Lektion 11 Punkt 3 · Rede nicht zu viel',pr:'„Gebraucht leicht verständliche Worte“ (1. Kor 14:9). Vorbild: Jesus lehrte einfach, mit Vögeln als Beispiel (Mt 6:25-27).',pts:['Bei der Publikation bleiben, statt alles zu sagen, was man weiß.','Eine Frage stellen und auf die Antwort warten, bei Bedarf nachfragen.','Weitergehen, sobald der Hauptpunkt verstanden ist.'],why:'Einfaches Lehren bleibt im Gedächtnis und erreicht das Herz.',line:'Der Lehrpunkt war: nicht zu viel reden. Eine Frage, Geduld beim Warten, und weiter, wenn der Punkt sitzt.',pr2:['Frage gestellt und geduldig gewartet.','Beim Stoff geblieben, ohne abzuschweifen.','Weitergegangen, als der Punkt verstanden war.']},
+ 'lmd11.4':{n:'lmd Lektion 11 Punkt 4 · Verbinde Neues mit Bekanntem',pr:'„Gebraucht leicht verständliche Worte“ (1. Kor 14:9).',pts:['Dem Bibelschüler helfen, Neues mit dem zu verbinden, was er schon weiß.','Beispiel: Vor der Lektion über die Auferstehung kurz wiederholen, was er über die Toten gelernt hat.'],why:'Neues bleibt hängen, wenn es an Bekanntes andocken kann.',line:'Der Lehrpunkt war: Neues mit Bekanntem verbinden. Was an Bekanntes andockt, bleibt hängen.',pr2:['Vorher kurz wiederholt, was schon bekannt war.','Den Bogen vom Alten zum Neuen gut geschlagen.','Einfach und verständlich.']},
+ 'lmd12.3':{n:'lmd Lektion 12 Punkt 3 · Hilf, Ziele zu setzen und zu erreichen',pr:'„Freundschaft, die aus aufrichtigem Rat erwächst, erfreut das Herz“ (Spr 27:9). Vorbild: Jesus und der reiche junge Mann (Mk 10:17-22).',pts:['Den Abschnitt „Ziel“ in jeder Lektion von „Glücklich – für immer!“ nutzen.','Schritte zu kurz- und langfristigen Zielen finden.','Fortschritte regelmäßig loben.'],why:'Ziele machen Fortschritt sichtbar, und Lob gibt Kraft für den nächsten Schritt.',line:'Der Lehrpunkt war: dem Bibelschüler helfen, Ziele zu setzen und zu erreichen. Konkrete Schritte und ehrliches Lob bringen ihn voran.',pr2:['Ein konkretes Ziel vereinbart.','Den Fortschritt ehrlich gelobt.','Liebevoll, aber offen gesprochen.']}
+};
+const SEC={s:'Schätze aus Gottes Wort',d:'Uns im Dienst verbessern',l:'Unser Leben als Christ'};
+const KEY='vorsitz-lud';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+['names','ann','chips','notes','stamp'].forEach(k=>S[k]=S[k]||{});
+if(!S.start)S.start='19:00';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const hm=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+':'+pad(m)+(x?':'+pad(x):'')};
+const nowSec=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()};
+const startSec=()=>{const [h,m]=(S.start||'19:00').split(':').map(Number);return (h||19)*3600+(m||0)*60};
+
+let WEEKS=[],W=null,SEG=[],PAGES=[],page=0,date=ymd(new Date());
+const N=()=>S.names[W.id]=S.names[W.id]||{};
+const nm=k=>{const v=(N()[k]||'').trim();return v||'[Name]'};
+const keys=p=>p.k==='vbs'?[['p'+p.n,'Leitet'],['p'+p.n+'r','Liest']]:p.k==='chair'?[]:p.roles===2?[['p'+p.n+'a','Hauptrolle'],['p'+p.n+'b','Partner']]:[['p'+p.n,p.k==='read'?'Liest':p.k==='disc'||p.n===2||p.s==='l'?'Leitet':p.n===1?'Vortrag':'Name']];
+const who=p=>keys(p).map(k=>nm(k[0])).join(' und ');
+const heavy=p=>['read','train','neg'].includes(p.k);
+const intro=p=>p.k==='read'?'Die Bibellesung, '+p.refs+', liest '+who(p)+'.':p.k==='vbs'?'Das Versammlungsbibelstudium leitet '+nm('p'+p.n)+', vorlesen wird '+nm('p'+p.n+'r')+'.':p.k==='chair'?'Den nächsten Punkt, „'+p.t+'“, übernehme ich selbst.':'Den nächsten Programmpunkt, „'+p.t+'“, '+(p.roles===2?'übernehmen ':'übernimmt ')+who(p)+'.';
+
+function build(){
+  const ps=W.parts;SEG=[];let prev=null,talked=true,songDone=false;
+  const add=o=>{o.id=o.id||('x'+SEG.length);SEG.push(o);return o};
+  add({id:'song1',k:'song',d:300,pg:'beginn',l:'Lied '+W.songs[0]+' und Gebet'});
+  add({id:'intro',k:'intro',d:60,pg:'beginn',l:'Einleitende Worte'});
+  talked=false;
+  const firstL=ps.findIndex(p=>p.s==='l');
+  const dien=ps.filter(p=>p.s==='d');let hc=1;const pageOf={};
+  ps.forEach(p=>{if(p.s==='s')pageOf[p.n]=p.k==='read'?'schulung-1':'schaetze';else if(p.s==='d'){if(hc<2){pageOf[p.n]='schulung-1';if(heavy(p))hc++}else pageOf[p.n]='schulung-2'}else pageOf[p.n]='leben'});
+  ps.forEach((p,i)=>{
+    if(i===firstL&&!songDone){if(!talked)add({k:'trans',d:30,pg:pageOf[prev.n],prev,toSong:W.songs[1],l:'Überleitung'});add({id:'song2',k:'song',d:180,pg:'leben',l:'Lied '+W.songs[1]});songDone=true;prev=null;talked=false}
+    if(!talked)add({k:'trans',d:30,pg:pageOf[p.n],prev,to:p,l:'Überleitung'});
+    add({id:'p'+p.n,k:'part',d:p.m*60,pg:pageOf[p.n],p,l:p.n+'. '+p.t});
+    if(heavy(p)){add({id:'c'+p.n,k:'comment',d:60,pg:pageOf[p.n],p,l:'Dein Lehrpunkt und Lob'});talked=true}
+    else talked=p.k==='chair';
+    prev=p;
+  });
+  if(!talked)add({k:'trans',d:30,pg:'schluss',prev,l:'Überleitung'});
+  add({id:'end',k:'end',d:180,pg:'schluss',l:'Schlussworte'});
+  add({id:'song3',k:'song',d:300,pg:'schluss',l:'Lied '+W.songs[2]+' und Gebet'});
+  SEG.forEach((s,i)=>{s.next=SEG[i+1]});
+  let t=startSec();SEG.forEach(s=>{s.a=t;s.b=t+s.d;t+=s.d});
+  const order=[['einteilung','Einteilung'],['beginn','Beginn'],['schaetze','Schätze'],['schulung-1','Schulung 1'],['schulung-2','Schulung 2'],['leben','Leben als Christ'],['schluss','Schluss']];
+  PAGES=order.map(([id,l])=>({id,l,segs:SEG.filter(s=>s.pg===id)})).filter(p=>p.id==='einteilung'||p.segs.length);
+}
+const nextIntro=s=>{const n=s.next;if(!n)return'';if(n.k==='part')return intro(n.p);if(n.k==='song')return'Wir singen gemeinsam '+n.l+'.';if(n.k==='trans')return n.to?intro(n.to):n.toSong?'Wir singen gemeinsam Lied '+n.toSong+'.':'';return''};
+const sk=()=>W.id;
+const stamps=()=>{if(S.stampDay!==ymd(new Date()))return{};return S.stamp[sk()]||{}};
+const delayAt=s=>{const st=stamps();let d=0;for(const x of SEG){if(st[x.id]!=null)d=st[x.id]-x.a;if(x===s)break}return d};
+const fmtDelay=d=>{const m=Math.round(d/60);return m===0?'im Plan':(m>0?'+'+m+' Min.':m+' Min.')};
+
+const field=(k,label)=>'<label class="f">'+esc(label)+'<input id="n-'+k+'" data-k="'+k+'" value="'+esc(N()[k]||'')+'" placeholder="Name" autocomplete="off"></label>';
+const time=s=>{const dl=delayAt(s),st=stamps()[s.id]!=null;return '<div class="t">'+hm(s.a)+'<small>bis '+hm(s.b)+'</small>'+(Math.abs(dl)>=60&&!st?'<span class="shift">neu '+hm(s.b+dl)+'</span>':'')+'</div>'};
+const stampBtn=s=>{const v=stamps()[s.id];return '<button class="go'+(v!=null?' done':'')+'" data-stamp="'+s.id+'">'+(v!=null?'Gestartet '+hm(v):'Jetzt gestartet')+'</button>'};
+const dur=d=>d<60?d+' Sek.':Math.round(d/60)+' Min.';
+
+function partBody(s){
+  const p=s.p,tag='<span class="tag k-'+p.s+'">'+SEC[p.s]+' · '+p.m+' Min.'+(p.k==='disc'?' · Besprechung':'')+'</span>';
+  if(p.k==='chair'){const le=L[p.lesson]||{};return tag+'<h3>'+esc(p.n+'. '+p.t)+'</h3><p class="meta">'+esc(p.task||'')+'</p><div class="say d">'+esc((le.pr||'')+' Der Lehrpunkt heute: '+(le.n||'').split('· ')[1]+'. '+(le.pts||[]).join(' ')+' Achtet in den folgenden Darbietungen darauf, wie das umgesetzt wird. '+nextIntro(s))+'</div>'}
+  return tag+'<h3>'+esc(p.n+'. '+p.t)+'</h3>'+(p.refs?'<p class="meta">'+esc(p.refs)+'</p>':'')+(p.task?'<p class="meta">'+esc(p.task)+'</p>':'')+(keys(p).length?'<div class="who">'+keys(p).map(k=>field(k[0],k[1])).join('')+'</div>':'')+stampBtn(s);
+}
+function commentText(s){
+  const p=s.p,le=L[p.lesson]||{line:'',pr2:[]},ch=((S.chips[sk()]||{})[s.id])||[],note=((S.notes[sk()]||{})[s.id]||'').trim();
+  if(p.k==='neg')return 'Danke, '+who(p)+', das war gut gespielt. Was ist euch aufgefallen? Hier wurde gegen den Lehrpunkt „'+(le.n||'').split('· ')[1]+'“ verstoßen. '+(note?note+' ':'')+'Im nächsten Teil sehen wir, wie es besser geht. '+nextIntro(s);
+  const picked=le.pr2.filter((_,i)=>ch.includes(i)).map(x=>x.replace(/\.$/,''));
+  return 'Danke, '+who(p)+'. '+le.line+' '+(picked.length?picked.join('. ')+'. ':'')+(note?note+' ':'')+nextIntro(s);
+}
+function trainCard(s,c){
+  const p=s.p,le=L[p.lesson]||{n:p.lesson||'',pr:'',pts:[],why:'',pr2:[]},ch=((S.chips[sk()]||{})[c.id])||[];
+  return '<section class="train '+p.s+'"><div class="seg" style="border:0;padding:0">'+time(s)+'<div>'+partBody(s)+'</div></div>'
+   +'<div class="grid"><div><h4>Lehrpunkt · '+esc(le.n)+'</h4><p style="margin:0 0 8px">'+esc(le.pr)+'</p><ul style="margin:0;padding-left:20px">'+le.pts.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h4 style="margin-top:12px">Warum wichtig</h4><p style="margin:0">'+esc(le.why)+'</p></div>'
+   +'<div>'+(p.k==='neg'?'<h4>Negativbeispiel</h4><p class="small">Kein Lob für den Fehler: kurz benennen, was gegen den Lehrpunkt verstieß, und die Darsteller fürs Spielen loben.</p>':'<h4>Antippen, was gut war</h4><div class="chips">'+le.pr2.map((x,i)=>'<button data-chip="'+c.id+'" data-i="'+i+'" aria-pressed="'+ch.includes(i)+'">'+esc(x)+'</button>').join('')+'</div>')
+   +'<label class="f" style="margin-top:10px">Eigene Beobachtung<textarea id="note-'+c.id+'" data-note="'+c.id+'" placeholder="z. B. schöner Blickkontakt">'+esc(((S.notes[sk()]||{})[c.id])||'')+'</textarea></label></div></div>'
+   +'<div class="seg" style="border:0;padding:12px 0 0">'+time(c)+'<div class="out" style="margin:0"><b>Dein Kommentar (1 Min.)</b><span data-out="'+c.id+'">'+esc(commentText(c))+'</span></div></div></section>';
+}
+function body(s){
+  if(s.k==='song')return '<span class="tag k-x">'+(s.id==='song2'?'Lied':'Lied und Gebet')+'</span><h3>'+esc(s.l)+'</h3>'+(s.id==='song1'?'<div class="who">'+field('gebet1','Anfangsgebet')+'</div>':s.id==='song3'?'<div class="who">'+field('gebet2','Schlussgebet')+'</div>':'');
+  if(s.k==='intro')return '<h3>Einleitende Worte (1 Min.)</h3><div class="say">Guten Abend, liebe Geschwister, schön, dass ihr da seid! '+esc(W.intro)+' Freut euch darauf!</div>';
+  if(s.k==='trans'){const th=s.prev&&s.prev.k!=='chair'?'Danke, '+who(s.prev)+'. ':'';const tx=s.to?intro(s.to):s.toSong?'Wir singen gemeinsam Lied '+s.toSong+'.':'';const c=(s.to||s.prev||{}).s||'';return '<p class="small">Überleitung · '+dur(s.d)+'</p><div class="say '+c+'">'+esc(th+tx)+'</div>'}
+  if(s.k==='part')return partBody(s);
+  if(s.k==='end'){const i=WEEKS.indexOf(W),nx=WEEKS[i+1];return '<h3>Schlussworte (3 Min.)</h3><div class="say"><b>Rückblick:</b> '+esc(W.recap)+'<br><br><b>Runde:</b> „Was hat euch heute besonders gut gefallen? Was nehmt ihr mit?“</div><label class="f" style="margin-top:12px">Bekanntmachungen<textarea id="ann" data-ann="1" placeholder="Eine pro Zeile">'+esc(S.ann[W.id]||'')+'</textarea></label><div class="say"><b>Ausblick:</b> '+(nx?'Nächste Woche lesen wir '+esc(nx.reading)+'. ':'')+'Danke an alle, die heute mitgewirkt haben.</div>'+stampBtn(s)}
+  return '';
+}
+
+function setupPage(){
+  const opts=WEEKS.map(w=>'<option value="'+w.id+'"'+(W&&w.id===W.id?' selected':'')+'>'+esc(w.range)+' · '+esc(w.reading)+'</option>').join('');
+  let h='<div class="page"><h2>Einteilung</h2><p class="lead">Datum wählen, Namen eintragen. Gespeichert wird nur in diesem Browser.</p><div class="setup">'
+   +'<label class="f">Datum der Zusammenkunft<input id="date" type="date" value="'+esc(date)+'"></label>'
+   +'<label class="f">Woche<select id="week">'+opts+'</select></label>'
+   +'<label class="f">Beginn<input id="start" type="time" value="'+esc(S.start)+'"></label>';
+  if(!W)return h+'</div><p>Für dieses Datum ist noch kein Programm geladen. Sag Claude im Chat: „Neue Wochen für den Vorsitz laden“.</p></div>';
+  const end=SEG.find(s=>s.id==='end'),target=startSec()+100*60,buf=target-end.b;
+  h+='</div><div class="sum" style="margin-top:16px"><div>Bibellesung<b>'+esc(W.reading)+'</b></div><div>Lieder<b>'+W.songs.join(' · ')+'</b></div><div>Gesprochener Teil endet<b>'+hm(end.b)+'</b></div><div>Puffer bis '+hm(target)+'<b class="'+(buf<0?'late':'early')+'">'+(buf<0?'−':'')+Math.floor(Math.abs(buf)/60)+':'+pad(Math.abs(buf)%60)+' Min.</b></div></div><div class="setup">'
+   +'<h3>Gebete</h3>'+field('gebet1','Anfangsgebet')+field('gebet2','Schlussgebet');
+  ['s','d','l'].forEach(sec=>{h+='<h3>'+SEC[sec]+'</h3>';W.parts.filter(p=>p.s===sec).forEach(p=>{const ks=keys(p);if(!ks.length)h+='<p class="small">'+esc(p.n+'. '+p.t)+': du selbst</p>';ks.forEach(k=>h+=field(k[0],p.n+'. '+(p.t.length>28?p.t.slice(0,26)+'…':p.t)+' · '+k[1]))})});
+  return h+'</div><button class="danger" id="reset">Namen und Notizen dieser Woche löschen</button><p class="small" style="margin-top:12px">Programm laut Arbeitsheft, Titel sinngemäß; bitte mit dem deutschen Arbeitsheft abgleichen.</p></div>';
+}
+
+function render(){
+  const m=document.getElementById('main');
+  if(W)build();else{SEG=[];PAGES=[{id:'einteilung',l:'Einteilung',segs:[]}]}
+  if(page>=PAGES.length)page=0;
+  const P=PAGES[page];
+  try{history.replaceState(null,'','#'+P.id)}catch(e){}
+  document.getElementById('sub').textContent=W?W.range+' · '+W.reading+' · Lieder '+W.songs.join(', '):'Kein Programm für dieses Datum';
+  if(P.id==='einteilung')m.innerHTML=setupPage();
+  else{
+    let h='<div class="page"><h2>'+esc(P.l)+'</h2><p class="lead">'+hm(P.segs[0].a)+'–'+hm(P.segs[P.segs.length-1].b)+'</p>';
+    P.segs.forEach((s,i)=>{
+      if(s.k==='comment')return;
+      if(s.k==='part'&&heavy(s.p)){h+=trainCard(s,P.segs[i+1]);return}
+      h+='<div class="seg">'+time(s)+'<div>'+body(s)+'</div></div>';
+    });
+    m.innerHTML=h+'</div>';
+  }
+  document.getElementById('prev').disabled=page===0;
+  const nx=document.getElementById('next');nx.disabled=page>=PAGES.length-1;nx.textContent=page<PAGES.length-1?PAGES[page+1].l+' →':'';
+  drawRail();tick();
+}
+function drawRail(){
+  const bar=document.getElementById('bar');
+  if(!SEG.length){bar.innerHTML='';document.getElementById('ticks').innerHTML='';document.getElementById('tabs').innerHTML='';return}
+  const cur=PAGES[page].segs,tot=SEG.reduce((a,s)=>a+s.d,0),a=SEG[0].a;
+  bar.innerHTML=SEG.map(s=>{const sec=s.p?s.p.s:s.to?s.to.s:'';const cls=s.k==='song'?'song':(s.k==='part'?'':'chair');return '<span class="'+cls+(cur.length&&!cur.includes(s)?' off':'')+'" style="flex:'+s.d+' 0 0;'+(cls?'':'background:var(--'+({s:'teal',d:'gold',l:'red'}[sec])+')')+'" title="'+esc(hm(s.a)+' '+s.l)+'" data-s="'+s.id+'"></span>'}).join('');
+  document.getElementById('ticks').innerHTML=[0,1,2,3,4].map(i=>'<span>'+hm(Math.round((a+tot*i/4)/60)*60)+'</span>').join('');
+  document.getElementById('tabs').innerHTML=PAGES.map((p,i)=>'<button data-p="'+i+'" aria-current="'+(i===page)+'">'+esc(p.l)+(p.segs.length?'<small>'+hm(p.segs[0].a)+'</small>':'')+'</button>').join('');
+}
+function tick(){
+  const d=new Date();document.getElementById('clk').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  const el=document.getElementById('now'),st=document.getElementById('status');
+  if(!SEG.length){el.hidden=true;st.textContent='';return}
+  const n=nowSec(),a=SEG[0].a,b=SEG[SEG.length-1].b;
+  if(W.id===ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)))&&n>=a&&n<=b){
+    el.hidden=false;el.style.left=((n-a)/(b-a)*100)+'%';
+    const cur=SEG.find(x=>n>=x.a&&n<x.b),last=[...SEG].reverse().find(x=>stamps()[x.id]!=null),dl=last?delayAt(last):0;
+    st.innerHTML='Laut Plan jetzt: '+esc(cur?cur.l:'')+(last?' · <span class="'+(dl>60?'late':'early')+'">'+fmtDelay(dl)+'</span>':'');
+  }else{el.hidden=true;const e=SEG.find(s=>s.id==='end');st.textContent='Start '+hm(a)+' · gesprochener Teil bis '+hm(e.b)+' · Ende '+hm(b)}
+}
+const pickWeek=ds=>{const t=parse(ds).getTime();return WEEKS.find(w=>{const a=parse(w.id).getTime();return t>=a&&t<a+7*864e5})||null};
+const refreshOut=()=>document.querySelectorAll('[data-out]').forEach(el=>{const c=SEG.find(s=>s.id===el.dataset.out);if(c)el.textContent=commentText(c)});
+
+const main=document.getElementById('main');let rt;
+main.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.k){N()[t.dataset.k]=t.value;save();refreshOut();clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;render();const x=id&&document.getElementById(id);if(x){x.focus();try{x.setSelectionRange(pos,pos)}catch(_){}}},900)}
+  if(t.dataset.note){(S.notes[sk()]=S.notes[sk()]||{})[t.dataset.note]=t.value;save();refreshOut()}
+  if(t.dataset.ann){S.ann[W.id]=t.value;save()}
+});
+main.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='date'&&t.value){date=t.value;W=pickWeek(date);if(W)S.wk=W.id;save();render()}
+  if(t.id==='week'){W=WEEKS.find(w=>w.id===t.value);date=W.id;S.wk=W.id;save();render()}
+  if(t.id==='start'&&t.value){S.start=t.value;save();render()}
+});
+main.addEventListener('click',e=>{
+  const c=e.target.closest('[data-chip]');
+  if(c){const m=S.chips[sk()]=S.chips[sk()]||{},a=m[c.dataset.chip]=m[c.dataset.chip]||[],i=+c.dataset.i,j=a.indexOf(i);j<0?a.push(i):a.splice(j,1);c.setAttribute('aria-pressed',j<0);save();refreshOut();return}
+  const s=e.target.closest('[data-stamp]');
+  if(s){if(S.stampDay!==ymd(new Date())){S.stamp={};S.stampDay=ymd(new Date())}const m=S.stamp[sk()]=S.stamp[sk()]||{};m[s.dataset.stamp]==null?m[s.dataset.stamp]=nowSec():delete m[s.dataset.stamp];save();render();return}
+  if(e.target.id==='reset'){if(e.target.dataset.sure){delete S.names[W.id];delete S.notes[W.id];delete S.chips[W.id];delete S.ann[W.id];save();render()}else{e.target.dataset.sure='1';e.target.textContent='Wirklich löschen? Nochmal tippen'}}
+});
+const go=i=>{page=i;render();scrollTo(0,0)};
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)go(+b.dataset.p)});
+document.getElementById('bar').addEventListener('click',e=>{const sp=e.target.closest('[data-s]');if(!sp)return;const i=PAGES.findIndex(p=>p.segs.some(s=>s.id===sp.dataset.s));if(i>=0)go(i)});
+document.getElementById('prev').onclick=()=>{if(page>0)go(page-1)};
+document.getElementById('next').onclick=()=>{if(page<PAGES.length-1)go(page+1)};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click()});
+
+fetch('weeks.json').then(r=>r.json()).then(ws=>{
+  WEEKS=ws.sort((a,b)=>a.id<b.id?-1:1);
+  W=pickWeek(date)||(S.wk&&WEEKS.find(w=>w.id===S.wk))||WEEKS.find(w=>w.id>=date)||WEEKS[WEEKS.length-1];
+  if(W&&!pickWeek(date))date=W.id;
+  const h=location.hash.slice(1);build();const i=PAGES.findIndex(p=>p.id===h);page=i>=0?i:0;
+  render();setInterval(tick,15000);
+}).catch(()=>{document.getElementById('main').innerHTML='<p>Das Wochenprogramm konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</p>'});
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
