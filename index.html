@@ -180,7 +180,9 @@ function build(){
   talked=false;
   const firstL=ps.findIndex(p=>p.s==='l');
   const dien=ps.filter(p=>p.s==='d');let hc=1;const pageOf={};
-  ps.forEach(p=>{if(p.s==='s')pageOf[p.n]=p.k==='read'?'schulung-1':'schaetze';else if(p.s==='d'){if(hc<2){pageOf[p.n]='schulung-1';if(heavy(p))hc++}else pageOf[p.n]='schulung-2'}else pageOf[p.n]='leben'});
+  const SHORT={'Gespräche beginnen':'Gespräche','Interesse fördern':'Interesse','Was würdest du sagen?':'Was würdest du sagen','Menschen zu Jüngern machen':'Jünger machen','Unsere Glaubensansichten erklären':'Glauben erklären'};
+  const own=[];
+  ps.forEach(p=>{if(p.k==='read'||p.s==='d'){pageOf[p.n]='aufgabe-'+p.n;own.push(['aufgabe-'+p.n,p.n+'. '+(SHORT[p.t]||p.t),p.n+'. '+p.t])}else pageOf[p.n]=p.s==='s'?'schaetze':'leben'});
   ps.forEach((p,i)=>{
     if(i===firstL&&!songDone){if(!talked)add({k:'trans',d:30,pg:pageOf[prev.n],prev,toSong:W.songs[1],l:'Überleitung'});add({id:'song2',k:'song',d:180,pg:'leben',l:'Lied '+W.songs[1]});songDone=true;prev=null;talked=false}
     if(!talked)add({k:'trans',d:30,pg:pageOf[p.n],prev,to:p,l:'Überleitung'});
@@ -194,8 +196,8 @@ function build(){
   add({id:'song3',k:'song',d:300,pg:'schluss',l:'Lied '+W.songs[2]+' und Gebet'});
   SEG.forEach((s,i)=>{s.next=SEG[i+1]});
   let t=startSec();SEG.forEach(s=>{s.a=t;s.b=t+s.d;t+=s.d});
-  const order=[['einteilung','Einteilung'],['beginn','Beginn'],['schaetze','Schätze'],['schulung-1','Schulung 1'],['schulung-2','Schulung 2'],['leben','Leben als Christ'],['schluss','Schluss']];
-  PAGES=order.map(([id,l])=>({id,l,segs:SEG.filter(s=>s.pg===id)})).filter(p=>p.id==='einteilung'||p.segs.length);
+  const order=[['einteilung','Einteilung'],['beginn','Beginn'],['schaetze','Schätze'],...own,['leben','Leben als Christ'],['schluss','Schluss']];
+  PAGES=order.map(([id,l,h])=>({id,l,h:h||l,segs:SEG.filter(s=>s.pg===id)})).filter(p=>p.id==='einteilung'||p.segs.length);
 }
 const nextIntro=s=>{const n=s.next;if(!n)return'';if(n.k==='part')return intro(n.p);if(n.k==='song')return'Wir singen gemeinsam '+n.l+'.';if(n.k==='trans')return n.to?intro(n.to):n.toSong?'Wir singen gemeinsam Lied '+n.toSong+'.':'';return''};
 const sk=()=>W.id;
@@ -263,7 +265,7 @@ function render(){
   document.getElementById('sub').textContent=W?W.range+' · '+W.reading+' · Lieder '+W.songs.join(', '):'Kein Programm für dieses Datum';
   if(P.id==='einteilung')m.innerHTML=setupPage();
   else{
-    let h='<div class="page"><h2>'+esc(P.l)+'</h2><p class="lead">'+hm(P.segs[0].a)+'–'+hm(P.segs[P.segs.length-1].b)+' · Deine Texte kannst du antippen und ändern.</p>';
+    let h='<div class="page"><h2>'+esc(P.h)+'</h2><p class="lead">'+hm(P.segs[0].a)+'–'+hm(P.segs[P.segs.length-1].b)+' · Deine Texte kannst du antippen und ändern.</p>';
     P.segs.forEach((s,i)=>{
       if(s.k==='comment')return;
       if(s.k==='part'&&heavy(s.p)){h+=trainCard(s,P.segs[i+1]);return}
